@@ -1,5 +1,5 @@
 // Descifra en el momento lo que pide la página, solo si la persona ya entró con la contraseña
-const SAL = 'xVhCyn5pNgR471xT2cNrnA==', VER = '9e62097f0bb0', RAIZ = new URL('./', self.location).pathname, T = new TextEncoder(), PASE = 'gVv-I8_3PPmyEVOq1jd5_hTZB6Um9mPAs0at5crohPk', nombres = new Map(); let llave = null, fallo = 'sin intentos';
+const SAL = 'zlEPzQbWSqqSFpQKSd5DZQ==', VER = '49ac76346883', RAIZ = new URL('./', self.location).pathname, T = new TextEncoder(), PASE = 'nvxqTvkM0VKXhlC2SyLOGksDs7aNdrZc7wbHnH4WHvw', nombres = new Map(); let llave = null, fallo = 'sin intentos';
 const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', wasm: 'application/wasm', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', woff: 'font/woff', glb: 'model/gltf-binary' };
 self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 const lee = () => new Promise((ok) => { const q = indexedDB.open('casa-paulsen', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => ok(null); q.onsuccess = () => { const d = q.result, g = d.transaction('k').objectStore('k').get('llave'); g.onsuccess = () => { d.close(); ok(g.result?.sal === SAL && g.result.bits ? g.result.bits : null); }; g.onerror = () => ok(null); }; });
@@ -12,7 +12,7 @@ async function arma() {
 }
 async function nombre(r) { if (!nombres.has(r)) nombres.set(r, [...new Uint8Array(await crypto.subtle.sign('HMAC', llave.mac, T.encode(`${VER}/${r}`)))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40)); return nombres.get(r); }
 // Videos en partes: cada respuesta lleva hasta una parte y el navegador pide la que sigue. La siguiente se adelanta
-const PARTES = JSON.parse('{}'), PARTE = 1 << 20, listas = new Map();
+const PARTES = JSON.parse('{"intro/historia-m.mp4":29520898,"intro/historia.mp4":55628305}'), PARTE = 1 << 20, listas = new Map();
 function parte(r, i) {
   const k = `${r}#${i}`; if (listas.has(k)) return listas.get(k);
   const p = (async () => { const s = await fetch(`${RAIZ}d/${await nombre(k)}`, { cache: 'force-cache' }); if (!s.ok) throw new Error(`parte ${s.status}`); const c = new Uint8Array(await s.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: c.subarray(0, 12), additionalData: T.encode(k) }, llave.aes, c.subarray(12)); })();
